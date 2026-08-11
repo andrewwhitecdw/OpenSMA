@@ -1041,6 +1041,9 @@ UBS_TEST(Control, OnGetMctpVersionSupportTest)
     control.on_get_mctp_version_support(Invalid_rx, tx);
     ensure::is_eq(static_cast<uint8_t>(ctx.completion_code),
                   static_cast<uint8_t>(platforms::Ccode::ErrorInvalidData));
+    ensure::is_eq(
+        static_cast<uint8_t>(platforms::get_packet_length(tx)),
+        static_cast<uint8_t>(sizeof(app::TransportHeader) + control.HeaderSizeResponse));
 };
 
 UBS_TEST(Control, OnGetMsgTypeSupportTest)

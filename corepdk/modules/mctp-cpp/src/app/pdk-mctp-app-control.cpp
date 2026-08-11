@@ -87,7 +87,7 @@ void Control::on_get_mctp_version_support(const Packet& rx, Packet& tx) const
         case VersionType::ControlMsg: ver = Version::ControlMsg; break;
         case VersionType::Pldm      : ver = Version::Pldm; break;
         case VersionType::Vendor    : ver = Version::Vendor; break;
-        default                     : fill_error_packet(platforms::Ccode::ErrorInvalidData, rx, tx); break;
+        default                     : fill_error_packet(platforms::Ccode::ErrorInvalidData, rx, tx); return;
     }
 
     ctx.data[0] = 1;  //  entry
