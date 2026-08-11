@@ -369,7 +369,7 @@ void Control::fill_packet_header(const Packet& rx, Packet& tx) const
 
     // for response packet
     auto& ctl        = Control::PktRes::from(tx);
-    tx.hdr.tag_owner = (ctl.rq) ? 1 : 0;
+    tx.hdr.tag_owner = 0;
     tx.hdr.msg_tag   = rx.hdr.msg_tag;
 
     tx.priv = {};
