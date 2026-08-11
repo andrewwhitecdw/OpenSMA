@@ -32,12 +32,24 @@ struct [[gnu::packed]] Packet
     TransportHeader                              hdr;   ///< mctp header
     std::array<uint8_t, platforms::TransmitUnit> msg;   ///< mctp message body
 
-    std::span<uint8_t> to_span() const
+    std::span<const uint8_t> to_span() const
+    {
+        return {std::bit_cast<const uint8_t*>(this), sizeof(*this)};
+    }
+
+    std::span<uint8_t> to_span()
     {
         return {std::bit_cast<uint8_t*>(this), sizeof(*this)};
     }
 
-    static auto& from(std::span<uint8_t> data)
+    static const Packet& from(std::span<const uint8_t> data)
+    {
+        pdk::cmn::flowcontrol::corepdk_assert(data.size() >= sizeof(Packet),
+                                              "data size >= packet size assertion fail");
+        return *std::bit_cast<const Packet*>(data.data());
+    }
+
+    static Packet& from(std::span<uint8_t> data)
     {
         pdk::cmn::flowcontrol::corepdk_assert(data.size() >= sizeof(Packet),
                                               "data size >= packet size assertion fail");
