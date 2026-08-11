@@ -17,6 +17,8 @@
  */
 #include "pdk-mctp-app-packet-plat.h"
 #include "ubs/unittest.hpp"
+#include <array>
+#include <type_traits>
 
 using namespace ubs::unittest;
 using namespace pdk::mctp;
@@ -64,4 +66,17 @@ UBS_TEST(MctpPacket, PacketConversion)
     ensure::is_eq(platforms::get_packet_length(compare_pkt), 68);
     ensure::is_eq(platforms::get_packet_interface(compare_pkt), 1);
     ensure::is_eq(pkt_array.size(), app::privSize + app::hdrSize + app::msgSize);
+};
+
+UBS_TEST(MctpPacket, ConstCorrectness)
+{
+    const app::Packet cpkt{};
+    auto const_span = cpkt.to_span();
+    static_assert(std::is_same_v<decltype(const_span)::element_type, const uint8_t>,
+                  "const Packet::to_span() must return span<const uint8_t>");
+
+    std::array<uint8_t, sizeof(app::Packet)> raw{};
+    std::span<const uint8_t> raw_span{raw};
+    static_assert(std::is_same_v<decltype(app::Packet::from(raw_span)), const app::Packet&>,
+                  "Packet::from(const span) must return const Packet&");
 };
