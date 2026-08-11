@@ -83,6 +83,37 @@ UBS_TEST(Control, FillPacketHeaderTest)
                       control.router(), static_cast<uint8_t>(platforms::Interface::UsI2c))));
 };
 
+UBS_TEST(Control, FillPacketHeaderResponseTagOwnerTest)
+{
+    platforms::Control control;
+    app::Packet const  rx{
+         .priv =
+             {
+                    .packet_length    = 0,
+                    .packet_interface = static_cast<uint8_t>(platforms::Interface::UsI2c),
+                    .reserved0        = 0,
+                    },
+         .hdr = {
+                    .hdr_ver   = 0,
+                    .rsvd      = 0,
+                    .dst_eid   = 0x01,
+                    .src_eid   = 0x02,
+                    .msg_tag   = 0x1,
+                    .tag_owner = 1,
+                    .pkt_seq   = 0,
+                    .eom       = 1,
+                    .som       = 1,
+                    }
+    };
+    app::Packet tx{};
+    auto&       ctl = platforms::Control::PktRes::from(tx);
+
+    // Simulate tx that previously held a request (rq=1). Response tag_owner must still be 0.
+    ctl.rq = 1;
+    control.fill_packet_header(rx, tx);
+    ensure::is_eq(static_cast<uint8_t>(tx.hdr.tag_owner), 0);
+};
+
 UBS_TEST(Control, FillControlMsgHeaderTest)
 {
     platforms::Control control;
